@@ -194,6 +194,8 @@ public class PaymentController {
         model.addAttribute("token", token);
         model.addAttribute("ticketUrl",
                 "/payment/ticket/" + payment.getId() + "?token=" + token);
+        model.addAttribute("username", username);
+        model.addAttribute("userRole", orderId);
 
 
         return "payment-success";

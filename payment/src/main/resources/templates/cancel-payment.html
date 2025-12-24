@@ -37,7 +37,7 @@
 <body>
 <div class="message-box">
     <h1 th:text="${message}">Paiement annulé.</h1>
-    <a th:href="@{http://localhost:8222/order-service/allorder}">Retour à l’accueil</a>
+    <a th:href="@{http://localhost:8222/order-service/allorder(token=${token})}">Retour à l’accueil</a>
 </div>
 </body>
 </html>

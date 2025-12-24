@@ -8,7 +8,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h6 class="mb-0">Order List</h6>
                 <div th:if="${userRole == 'CLIENT'}">
-                    <a th:href="@{/order-service/frontpage}" class="btn btn-primary btn-sm">Shop Now</a>
+                    <a th:href="@{/order-service/frontpage(token=${token})}" class="btn btn-primary btn-sm">Shop Now</a>
                 </div>
             </div>
             
