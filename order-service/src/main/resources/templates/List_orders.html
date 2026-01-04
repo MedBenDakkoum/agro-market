@@ -8,7 +8,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h6 class="mb-0">Order List</h6>
                 <div th:if="${userRole == 'CLIENT'}">
-                    <a th:href="@{/order-service/frontpage(token=${token})}" class="btn btn-primary btn-sm">Shop Now</a>
+                    <a th:href="@{/order-service/dashboard/client(token=${token})}" class="btn btn-primary btn-sm">Shop Now</a>
                 </div>
             </div>
             
@@ -45,14 +45,14 @@
                                 <!-- Shop/Admin Actions -->
                                 <div th:if="${userRole != 'CLIENT'}">
                                     <a th:if="${order.status == 'PAID'}" 
-                                       th:href="@{/order-service/send/{id}(id=${order.id})}" 
+                                       th:href="@{/order-service/send/{id}(id=${order.id},token=${token})}"
                                        class="btn btn-primary btn-sm">Send</a>
                                     <span th:if="${order.status == 'PENDING'}" class="text-warning">Unpaid</span>
                                     <span th:if="${order.status == 'SHIPPED'}" class="text-success">Sent</span>
                                     <span th:if="${order.status == 'CANCELLED'}" class="text-danger">Cancelled</span>
                                     
                                     <a th:if="${order.status != 'CANCELLED' && order.status != 'SHIPPED'}" 
-                                       th:href="@{/order-service/cancel/{id}(id=${order.id})}" 
+                                       th:href="@{/order-service/cancel/{id}(id=${order.id},token=${token})}"
                                        class="btn btn-danger btn-sm ms-1"
                                        onclick="return confirm('Are you sure you want to cancel this order?')">Cancel</a>
                                 </div>

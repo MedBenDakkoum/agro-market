@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content})}">
+
+<head>
+    <title>Wallet Vendeur</title>
+</head>
+
+<body>
+<div th:fragment="content">
+    <div class="bg-light rounded h-100 p-4">
+        <h3 class="mb-3">Wallet</h3>
+        <p class="mb-2">Solde actuel:</p>
+        <h4 th:text="${balance} + ' EUR'">0 EUR</h4>
+
+        <a th:href="@{/order-service/list_product(token=${token})}" class="btn btn-outline-primary mt-3">Retour</a>
+    </div>
+</div>
+</body>
+</html>

@@ -8,12 +8,15 @@ import com.Shadows.orderservice.model.Order;
 import com.Shadows.orderservice.Service.OrderServiceImp;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 
 
@@ -69,7 +72,7 @@ public class OrderController {
                 }
             }
         }
-        return "redirect:/order-service/allorder?token=" + token;
+        return "redirect:"+gatewayUrl+"/order-service/allorder?token=" + token;
     }
 
     @RequestMapping("/cancel/{id}")
@@ -87,5 +90,26 @@ public class OrderController {
     public String updateOrderStatusApi(@PathVariable Long id, @RequestParam String status) {
         orderService.updateOrderStatus(id, status);
         return "Status updated";
+    }
+
+    @GetMapping("/api/orders/{id}/seller-amounts")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public Map<String, Double> getSellerAmounts(@PathVariable Long id) {
+        Order order = orderService.getOrderById(id)
+                .orElseThrow(() -> new IllegalStateException("Order not found: " + id));
+
+        Map<String, Double> amounts = new LinkedHashMap<>();
+        if (order.getProducts() == null) {
+            return amounts;
+        }
+
+        order.getProducts().forEach(p -> {
+            if (p == null || p.getAddedBy() == null || p.getPrice() == null) {
+                return;
+            }
+            amounts.merge(p.getAddedBy(), p.getPrice(), Double::sum);
+        });
+
+        return amounts;
     }
 }

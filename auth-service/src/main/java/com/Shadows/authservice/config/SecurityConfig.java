@@ -28,8 +28,8 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**", "/css/**", "/js/**", "/images/**").permitAll()
-                .requestMatchers("/api/**", "/order-service/**","/payment/**").permitAll()
-                .anyRequest().authenticated()
+                .requestMatchers("/api/**", "/order-service/**","/payment/**")
+                .authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

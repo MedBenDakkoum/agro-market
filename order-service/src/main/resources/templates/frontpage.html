@@ -25,7 +25,7 @@
                     <h6 class="text-primary mb-3" th:text="${'$' + product.price}">$0.00</h6>
                     <small class="text-muted mb-3" th:text="${'Sold by: ' + product.addedBy}">Shop Name</small>
                     
-                    <a th:if="${userRole != 'VISITOR'}" th:href="@{/order-service/cart/add/{id}(id=${product.id})}" class="btn btn-primary w-100 mt-auto">Add to Cart</a>
+                    <a th:if="${userRole != 'VISITOR'}" th:href="@{/order-service/cart/add/{id}(id=${product.id},token=${token})}" class="btn btn-primary w-100 mt-auto">Add to Cart</a>
                     <a th:if="${userRole == 'VISITOR'}" th:href="@{/auth/login}" class="btn btn-warning w-100 mt-auto">Login to Buy</a>
                 </div>
             </div>

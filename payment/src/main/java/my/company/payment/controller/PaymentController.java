@@ -6,6 +6,7 @@ import com.stripe.param.checkout.SessionCreateParams;
 import my.company.payment.model.Payment;
 import my.company.payment.model.PaymentType;
 import my.company.payment.repository.PaymentRepository;
+import my.company.payment.service.WalletService;
 import my.company.payment.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +15,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
+import java.math.BigDecimal;
 import java.util.Date;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/payment")
@@ -28,6 +31,9 @@ public class PaymentController {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private WalletService walletService;
 
     @Value("${gateway.url}")
     private String gatewayUrl;
@@ -190,15 +196,60 @@ public class PaymentController {
         // Mise à jour commande
         updateOrderStatus(orderId, "PAID", token);
 
+        // Créditer automatiquement les vendeurs (wallet) après paiement réussi
+        try {
+            String url = gatewayUrl + "/order-service/api/orders/" + orderId + "/seller-amounts";
+            @SuppressWarnings("unchecked")
+            Map<String, Object> sellerAmounts = restTemplate.getForObject(url, Map.class);
+            if (sellerAmounts != null) {
+                for (Map.Entry<String, Object> entry : sellerAmounts.entrySet()) {
+                    String sellerUsername = entry.getKey();
+                    if (sellerUsername == null || sellerUsername.isBlank()) continue;
+
+                    BigDecimal sellerAmount = toBigDecimal(entry.getValue());
+                    if (sellerAmount.signum() > 0) {
+                        walletService.credit(sellerUsername, sellerAmount);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Wallet credit failed: " + e.getMessage());
+        }
+
         model.addAttribute("payment", payment);
         model.addAttribute("token", token);
         model.addAttribute("ticketUrl",
                 "/payment/ticket/" + payment.getId() + "?token=" + token);
         model.addAttribute("username", username);
-        model.addAttribute("userRole", orderId);
+        model.addAttribute("userRole", jwtUtil.extractRole(token));
 
 
         return "payment-success";
+    }
+
+    @GetMapping("/wallet")
+    public String viewWallet(@RequestParam("token") String token, Model model) {
+        if (!jwtUtil.validateToken(token)) {
+            return "redirect:/auth/login";
+        }
+
+        String username = jwtUtil.extractUsername(token);
+        String role = jwtUtil.extractRole(token);
+        if (!"SHOP".equals(role) && !"ADMIN".equals(role)) {
+            return "redirect:/order-service/frontpage?token=" + token + "&error=Accès non autorisé";
+        }
+
+        model.addAttribute("gatewayUrl", gatewayUrl);
+        model.addAttribute("token", token);
+        model.addAttribute("username", username);
+        model.addAttribute("userRole", role);
+
+        BigDecimal balance = walletService.getByOwnerUsername(username)
+                .map(w -> w.getBalance())
+                .orElse(BigDecimal.ZERO);
+        model.addAttribute("balance", balance);
+
+        return "wallet";
     }
 
 
@@ -251,6 +302,18 @@ public class PaymentController {
             restTemplate.postForObject(url, null, String.class);
         } catch (Exception e) {
             System.out.println("Order-service indisponible : " + e.getMessage());
+        }
+    }
+
+    private BigDecimal toBigDecimal(Object value) {
+        if (value == null) return BigDecimal.ZERO;
+        if (value instanceof Number n) {
+            return BigDecimal.valueOf(n.doubleValue());
+        }
+        try {
+            return new BigDecimal(value.toString());
+        } catch (Exception e) {
+            return BigDecimal.ZERO;
         }
     }
 

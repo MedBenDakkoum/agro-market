@@ -101,9 +101,14 @@ public class CartController {
                 order.setUsername(username);
                 
                 order.getProducts().addAll(cart.getProducts());
-                
-                orderService.createOrder(order);
-                cartService.clearCart(username);
+
+                try {
+                    orderService.createOrder(order);
+                    cartService.clearCart(username);
+                } catch (IllegalStateException | IllegalArgumentException ex) {
+                    // Stock insuffisant / commande invalide: ne pas vider le panier
+                    return "redirect:" + gatewayUrl + "/order-service/cart?token=" + token + "&error=" + ex.getMessage();
+                }
             }
             return "redirect:"  +gatewayUrl+ "/order-service/allorder?token=" + token;
         }

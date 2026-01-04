@@ -45,8 +45,8 @@
         <!-- Sidebar Start -->
         <div class="sidebar pe-4 pb-3">
             <nav class="navbar bg-light navbar-light">
-                <a th:href="@{/order-service/frontpage}" class="navbar-brand mx-4 mb-3">
-                    <h3 class="text-primary"><i class="fa fa-hashtag me-2"></i>NBLB</h3>
+                <a th:href="@{/order-service/frontpage(token=${token})}" class="navbar-brand mx-4 mb-3 d-flex align-items-center">
+                    <img th:src="@{/order-service/img/nblb-logo.svg}" alt="NBLB" style="height: 42px; width: auto;" />
                 </a>
                 <div class="d-flex align-items-center ms-4 mb-4">
                     <div class="position-relative">
@@ -60,9 +60,9 @@
                 </div>
                 <div class="navbar-nav w-100">
                     <!-- Dashboard Link Logic -->
-                    <a th:href="@{/order-service/dashboard/admin}" class="nav-item nav-link" th:classappend="${userRole == 'ADMIN' ? 'active' : ''}" th:if="${userRole == 'ADMIN'}"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
-                    <a th:href="@{/order-service/dashboard/shop}" class="nav-item nav-link" th:classappend="${userRole == 'SHOP' ? 'active' : ''}" th:if="${userRole == 'SHOP'}"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
-                    <a th:href="@{/order-service/dashboard/client(tolen=${token})}" class="nav-item nav-link" th:classappend="${userRole == 'CLIENT' ? 'active' : ''}" th:if="${userRole == 'CLIENT'}"><i class="fa fa-tachometer-alt me-2"></i>Front page</a>
+                    <a th:href="@{/order-service/dashboard/admin(token=${token})}" class="nav-item nav-link" th:classappend="${userRole == 'ADMIN' ? 'active' : ''}" th:if="${userRole == 'ADMIN'}"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
+                    <a th:href="@{/order-service/dashboard/shop(token=${token})}" class="nav-item nav-link" th:classappend="${userRole == 'SHOP' ? 'active' : ''}" th:if="${userRole == 'SHOP'}"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
+                    <a th:href="@{/order-service/dashboard/client(token=${token})}" class="nav-item nav-link" th:classappend="${userRole == 'CLIENT' ? 'active' : ''}" th:if="${userRole == 'CLIENT'}"><i class="fa fa-tachometer-alt me-2"></i>Front page</a>
                     <a th:href="@{/order-service/frontpage}" class="nav-item nav-link" th:classappend="${userRole == null || userRole == 'VISITOR' ? 'active' : ''}" th:if="${userRole == null || userRole == 'VISITOR'}"><i class="fa fa-tachometer-alt me-2"></i>Front page</a>
                     
                     <!-- Client Links (Visible to CLIENT and ADMIN) -->
@@ -73,8 +73,9 @@
 
                     <!-- Shop Links (Visible to SHOP and ADMIN) -->
                     <div th:if="${userRole == 'SHOP' || userRole == 'ADMIN'}">
-                        <a th:href="@{/order-service/list_product}" class="nav-item nav-link"><i class="fa fa-box me-2"></i>My Products</a>
-                        <a th:href="@{/order-service/addProduct}" class="nav-item nav-link"><i class="fa fa-plus-square me-2"></i>Add Product</a>
+                        <a th:href="@{/order-service/list_product(token=${token})}" class="nav-item nav-link"><i class="fa fa-box me-2"></i>My Products</a>
+                        <a th:href="@{/order-service/addProduct(token=${token})}" class="nav-item nav-link"><i class="fa fa-plus-square me-2"></i>Add Product</a>
+                        <a th:href="${gatewayUrl + '/payment/wallet?token=' + token}" class="nav-item nav-link"><i class="fa fa-wallet me-2"></i>Wallet</a>
                     </div>
                 </div>
             </nav>
@@ -87,7 +88,7 @@
             <!-- Navbar Start -->
             <nav class="navbar navbar-expand bg-light navbar-light sticky-top px-4 py-0">
                 <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
-                    <h2 class="text-primary mb-0"><i class="fa fa-hashtag"></i></h2>
+                    <img th:src="@{/order-service/img/nblb-logo.svg}" alt="NBLB" style="height: 32px; width: auto;" />
                 </a>
                 <a href="#" class="sidebar-toggler flex-shrink-0">
                     <i class="fa fa-bars"></i>

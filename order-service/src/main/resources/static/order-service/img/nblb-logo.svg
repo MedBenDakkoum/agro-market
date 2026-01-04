@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="160" viewBox="0 0 520 160" role="img" aria-label="NBLB logo">
+  <defs>
+    <linearGradient id="bowl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a0f3d"/>
+      <stop offset="1" stop-color="#1b0a2a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Utensils + bowl mark -->
+  <g transform="translate(0,0)">
+    <!-- Fork -->
+    <g fill="#2a0f3d">
+      <rect x="58" y="22" width="12" height="86" rx="6"/>
+      <rect x="46" y="18" width="8" height="28" rx="4"/>
+      <rect x="60" y="18" width="8" height="28" rx="4"/>
+      <rect x="74" y="18" width="8" height="28" rx="4"/>
+    </g>
+
+    <!-- Knife -->
+    <g>
+      <path d="M126 20 C156 38 160 78 138 108 C130 118 118 122 110 116 C98 106 98 70 106 44 C111 33 118 25 126 20 Z" fill="#2a0f3d"/>
+      <path d="M122 30 C138 42 144 72 132 94 C125 107 116 108 112 104 C104 96 104 74 110 50 C113 40 117 34 122 30 Z" fill="#b9bdc2" opacity="0.85"/>
+    </g>
+
+    <!-- Bowl base -->
+    <path d="M34 102 A86 62 0 0 0 196 102 L196 122 A102 78 0 0 1 34 122 Z" fill="url(#bowl)"/>
+
+    <!-- Waves -->
+    <path d="M54 106 C72 96 90 96 108 106 C126 116 144 116 162 106 C176 98 188 98 200 104 L200 118 C186 112 174 112 160 120 C142 130 124 130 106 120 C88 110 70 110 54 120 Z" fill="#d8c2a5"/>
+    <path d="M54 118 C70 110 88 110 106 120 C124 130 142 130 160 120 C174 112 186 112 200 118 L200 128 C180 122 170 122 156 130 C138 140 122 140 104 130 C86 120 70 120 54 128 Z" fill="#0a8f88"/>
+  </g>
+
+  <!-- Text mark -->
+  <g transform="translate(230,38)">
+    <text x="0" y="70" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="800" letter-spacing="2">
+      <tspan fill="#2a0f3d">NB</tspan><tspan fill="#0a8f88">LB</tspan>
+    </text>
+  </g>
+</svg>

@@ -2,7 +2,6 @@ package com.Shadows.orderservice.controller;
 
 import com.Shadows.orderservice.Service.ProductServiceImp;
 import com.Shadows.orderservice.util.JwtUtil;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -26,48 +25,40 @@ public class DashboardController {
 
     @GetMapping("/frontpage")
     public String frontpage(@RequestParam(value = "token", required = false) String token,
-                           HttpSession session, Model model) {
+                            Model model) {
         model.addAttribute("gatewayUrl", gatewayUrl);
-        if (token != null) {
-            // Store token in session for API calls
-            session.setAttribute("jwtToken", token);
-            model.addAttribute("successMessage", "Login successful!");
-        }
-        
-        // Check for existing session token to set role
-        String currentToken = token != null ? token : (String) session.getAttribute("jwtToken");
-        if (currentToken != null && jwtUtil.validateToken(currentToken)) {
-            String role = jwtUtil.extractRole(currentToken);
+        model.addAttribute("token", token);
+
+        if (token != null && jwtUtil.validateToken(token)) {
+            String role = jwtUtil.extractRole(token);
+            String username = jwtUtil.extractUsername(token);
             model.addAttribute("userRole", role);
-            model.addAttribute("username", jwtUtil.extractUsername(currentToken));
+            model.addAttribute("username", username);
+            model.addAttribute("successMessage", "Login successful!");
         } else {
             model.addAttribute("userRole", "VISITOR");
         }
-        
+
         // Fetch all products for visitor view
         model.addAttribute("products", productService.getAllProducts());
-        
+
         return "frontpage";
     }
 
     @GetMapping("/dashboard/admin")
-    public String adminDashboard(@RequestParam(value = "token", required = false) String token,
-                           HttpSession session, Model model) {
+    public String adminDashboard(@RequestParam("token") String token,
+                                 Model model) {
         model.addAttribute("gatewayUrl", gatewayUrl);
-        String currentToken = token;
-        if (currentToken == null) {
-            currentToken = (String) session.getAttribute("jwtToken");
-        }
+        model.addAttribute("token", token);
 
-        if (currentToken != null && jwtUtil.validateToken(currentToken)) {
-            String role = jwtUtil.extractRole(currentToken);
+        if (token != null && jwtUtil.validateToken(token)) {
+            String role = jwtUtil.extractRole(token);
+            String username = jwtUtil.extractUsername(token);
+
             if ("ADMIN".equals(role)) {
-                if (token != null) {
-                    session.setAttribute("jwtToken", token);
-                    model.addAttribute("successMessage", "Login successful!");
-                }
                 model.addAttribute("userRole", role);
-                model.addAttribute("username", jwtUtil.extractUsername(currentToken));
+                model.addAttribute("username", username);
+                model.addAttribute("successMessage", "Login successful!");
                 return "dashboard_admin";
             }
         }
@@ -75,24 +66,20 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard/shop")
-    public String shopDashboard(@RequestParam(value = "token", required = false) String token,
-                           HttpSession session, Model model) {
+    public String shopDashboard(@RequestParam("token") String token,
+                                Model model) {
         model.addAttribute("gatewayUrl", gatewayUrl);
-        try {
-            String currentToken = token;
-            if (currentToken == null) {
-                currentToken = (String) session.getAttribute("jwtToken");
-            }
+        model.addAttribute("token", token);
 
-            if (currentToken != null && jwtUtil.validateToken(currentToken)) {
-                String role = jwtUtil.extractRole(currentToken);
+        try {
+            if (token != null && jwtUtil.validateToken(token)) {
+                String role = jwtUtil.extractRole(token);
+                String username = jwtUtil.extractUsername(token);
+
                 if ("SHOP".equals(role)) {
-                    if (token != null) {
-                        session.setAttribute("jwtToken", token);
-                        model.addAttribute("successMessage", "Login successful!");
-                    }
                     model.addAttribute("userRole", role);
-                    model.addAttribute("username", jwtUtil.extractUsername(currentToken));
+                    model.addAttribute("username", username);
+                    model.addAttribute("successMessage", "Login successful!");
                     return "dashboard_shop";
                 }
             }
@@ -104,25 +91,21 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard/client")
-    public String clientDashboard(@RequestParam(value = "token", required = false) String token,
-                           HttpSession session, Model model) {
+    public String clientDashboard(@RequestParam("token") String token,
+                                  Model model) {
         model.addAttribute("gatewayUrl", gatewayUrl);
         model.addAttribute("token", token);
-        try {
-            String currentToken = token;
-            if (currentToken == null) {
-                currentToken = (String) session.getAttribute("jwtToken");
-            }
 
-            if (currentToken != null && jwtUtil.validateToken(currentToken)) {
-                String role = jwtUtil.extractRole(currentToken);
+        try {
+            if (token != null && jwtUtil.validateToken(token)) {
+                String role = jwtUtil.extractRole(token);
+                String username = jwtUtil.extractUsername(token);
+
                 if ("CLIENT".equals(role)) {
-                    if (token != null) {
-                        session.setAttribute("jwtToken", token);
-                        model.addAttribute("successMessage", "Login successful!");
-                    }
                     model.addAttribute("userRole", role);
-                    model.addAttribute("username", jwtUtil.extractUsername(currentToken));
+                    model.addAttribute("username", username);
+                    model.addAttribute("successMessage", "Login successful!");
+
                     // Fetch all products for client view
                     model.addAttribute("products", productService.getAllProducts());
                     return "dashboard_client";
@@ -136,8 +119,7 @@ public class DashboardController {
     }
 
     @GetMapping("/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
-        return "redirect:"+gatewayUrl+"/order-service/frontpage";
+    public String logout() {
+        return "redirect:" + gatewayUrl + "/order-service/frontpage";
     }
 }
