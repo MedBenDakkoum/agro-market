@@ -29,5 +29,5 @@ public class Payment {
     private String username;
 
     @Enumerated(EnumType.STRING)
-    private PaymentType type;  // CASH_ON_DELIVERY or CARD_STRIPE
+    private PaymentType type;
 }

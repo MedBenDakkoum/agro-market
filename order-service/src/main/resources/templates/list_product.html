@@ -23,6 +23,9 @@
                             <th scope="col">Category</th>
                             <th scope="col">Quantity</th>
                             <th scope="col">Status</th>
+                            <th scope="col">Soil Quality</th>
+                            <th scope="col">Pesticide Level</th>
+                            <th scope="col">Quality Score</th>
                             <th scope="col">Expiry Date</th>
                             <th scope="col">Added By</th>
                             <th scope="col">Actions</th>
@@ -39,6 +42,9 @@
                                 <span th:class="${'badge ' + (product.status != null && product.status.name() == 'AVAILABLE' ? 'bg-success' : (product.status != null && product.status.name() == 'OUT_OF_STOCK' ? 'bg-danger' : 'bg-secondary'))}" 
                                       th:text="${product.status != null ? product.status : 'UNKNOWN'}">AVAILABLE</span>
                             </td>
+                            <td th:text="${product.soilQuality != null ? product.soilQuality : '-'}">-</td>
+                            <td th:text="${product.pesticideLevel != null ? product.pesticideLevel : '-'}">-</td>
+                            <td th:text="${product.qualityScore != null ? product.qualityScore : '-'}">-</td>
                             <td th:text="${product.expieryDate}">2025-12-31</td>
                             <td th:text="${product.addedBy}">User</td>
                             <td>
@@ -47,7 +53,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(listProducts)}">
-                            <td colspan="9" class="text-center">No products found.</td>
+                            <td colspan="12" class="text-center">No products found.</td>
                         </tr>
                     </tbody>
                 </table>

@@ -20,16 +20,29 @@ Each module is a Maven module with its own `pom.xml`.
 - Maven (or use bundled wrappers `mvnw` / `mvnw.cmd`)
 
 ## Run (examples)
+./mvnw clean spring-boot:run -DskipTests
 
 You can run each service individually. Replace `<module>` with the module folder name.
 
 ```powershell
-# Run order-service using the wrapper (Windows)
-.\mvnw.cmd -pl order-service -am spring-boot:run
+# PowerShell (from a module directory)
+cd .\order-service
+.\mvnw.cmd spring-boot:run
 
-# Or use Maven directly
+# Or from repository root if Maven is installed globally
+cd ..
 mvn -pl order-service -am spring-boot:run
 ```
+
+```bash
+# Git Bash (from a module directory)
+cd order-service
+./mvnw spring-boot:run
+```
+
+Notes:
+- `-pl` is used with `mvn` from the repository root, not with per-module wrappers.
+- Start order for this project: `discovery` first, then `auth-service`, `order-service`, `payment`, and `gateway`.
 
 If the project uses a discovery server, start `discovery` first, then other services.
 

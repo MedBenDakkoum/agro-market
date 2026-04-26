@@ -48,9 +48,7 @@ public class PaymentController {
     private String cancelUrl;
 
 
-    // -------------------------
-    // 1️⃣ Affichage du formulaire
-    // -------------------------
+
     @GetMapping("/form")
     public String showPaymentForm(@RequestParam Long orderId,
                                   @RequestParam Double amount,
@@ -69,7 +67,7 @@ public class PaymentController {
         Payment payment = new Payment();
         payment.setOrderId(orderId);
         payment.setAmount(amount);
-        payment.setUsername(username); // facultatif mais utile
+        payment.setUsername(username);
 
         model.addAttribute("payment", payment);
         model.addAttribute("token", token);
@@ -77,14 +75,10 @@ public class PaymentController {
         model.addAttribute("userRole", role);
 
 
-        // important pour les redirections
         return "payment-form";
     }
 
 
-    // -------------------------
-    // 2️⃣ Traitement du paiement
-    // -------------------------
     @PostMapping("/process")
     public String processPayment(@ModelAttribute Payment payment,
                                  @RequestParam("token") String token,
@@ -132,9 +126,7 @@ public class PaymentController {
     }
 
 
-    // -------------------------
-    // 3️⃣ Stripe session
-    // -------------------------
+
     @GetMapping("/stripe")
     public String createStripeSession(@RequestParam Long orderId,
                                       @RequestParam Double amount,
@@ -169,9 +161,6 @@ public class PaymentController {
     }
 
 
-    // -------------------------
-    // 4️⃣ Stripe → Success
-    // -------------------------
     @GetMapping("/success")
     public String paymentSuccess(@RequestParam Long orderId,
                                  @RequestParam Double amount,
@@ -253,9 +242,6 @@ public class PaymentController {
     }
 
 
-    // -------------------------
-    // 5️⃣ Stripe → Cancel
-    // -------------------------
     @GetMapping("/cancel")
     public String cancelPayment(@RequestParam("token") String token, Model model) {
         model.addAttribute("message", "Paiement annulé.");
@@ -264,9 +250,7 @@ public class PaymentController {
     }
 
 
-    // -------------------------
-    // 6️⃣ Ticket
-    // -------------------------
+
     @GetMapping("/ticket/{id}")
     public String viewTicket(@PathVariable Long id,
                              @RequestParam("token") String token,
@@ -291,9 +275,6 @@ public class PaymentController {
     }
 
 
-    // --------------------------
-    // 7️⃣ Méthode utilitaire
-    // -------------------------
     private void updateOrderStatus(Long orderId, String status, String token) {
         try {
             String url = gatewayUrl + "/order-service/api/orders/" + orderId

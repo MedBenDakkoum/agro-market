@@ -26,8 +26,10 @@ public class Product {
     private String addedBy;
     private Date createdAt;
     private Date expieryDate;
-
-
+    private Long batchId;
+    private String soilQuality;
+    private String pesticideLevel;
+    private Integer qualityScore;
 
     @ManyToMany(mappedBy = "products")
     @lombok.ToString.Exclude

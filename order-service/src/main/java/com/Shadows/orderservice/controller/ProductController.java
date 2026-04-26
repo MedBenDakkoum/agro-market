@@ -1,18 +1,28 @@
 package com.Shadows.orderservice.controller;
 
+import com.Shadows.orderservice.dto.ProductDTO;
+import com.Shadows.orderservice.dto.EnrichedProductDTO;
+import com.Shadows.orderservice.dto.ProductRequest;
+import com.Shadows.orderservice.exception.BlockchainValidationException;
 import com.Shadows.orderservice.model.Category;
 import com.Shadows.orderservice.model.Product;
 import com.Shadows.orderservice.model.ProductStatus;
-import com.Shadows.orderservice.Service.ProductServiceImp;
+import com.Shadows.orderservice.Service.ProductService;
 import com.Shadows.orderservice.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.sql.Date;
 import java.util.List;
@@ -20,7 +30,7 @@ import java.util.List;
 @Controller
 public class ProductController {
     @Autowired
-    private ProductServiceImp productService;
+    private ProductService productService;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -194,5 +204,59 @@ public class ProductController {
 
         model.addAttribute("listProducts", listProducts);
         return "list_product";
+    }
+
+    @GetMapping("/order-service/api/products/{id}")
+    @ResponseBody
+    public ResponseEntity<ProductDTO> getEnrichedProduct(@PathVariable("id") Long id) {
+        return productService.getEnrichedProductById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/order-service/api/products/{id}/with-traceability")
+    @ResponseBody
+    public ResponseEntity<?> getProductWithTraceability(@PathVariable("id") Long id) {
+        return productService.getProductWithTraceability(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/products/add")
+    @ResponseBody
+    public ResponseEntity<?> createProductWithBlockchain(@RequestBody ProductRequest productRequest) {
+        try {
+            Product product = productService.createProductWithBlockchainValidation(productRequest);
+            return ResponseEntity.status(HttpStatus.CREATED).body(
+                new ProductCreationResponse(true, "Product created successfully", product.getId(), null)
+            );
+        } catch (BlockchainValidationException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ProductCreationResponse(false, ex.getMessage(), null, ex.getMessage())
+            );
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                new ProductCreationResponse(false, "Internal server error", null, ex.getMessage())
+            );
+        }
+    }
+
+    public static class ProductCreationResponse {
+        public boolean success;
+        public String message;
+        public Long productId;
+        public String error;
+
+        public ProductCreationResponse(boolean success, String message, Long productId, String error) {
+            this.success = success;
+            this.message = message;
+            this.productId = productId;
+            this.error = error;
+        }
+
+        public boolean isSuccess() { return success; }
+        public String getMessage() { return message; }
+        public Long getProductId() { return productId; }
+        public String getError() { return error; }
     }
 }
