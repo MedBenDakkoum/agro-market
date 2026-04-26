@@ -4,34 +4,58 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+        <div th:if="${successMessage}" class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert" th:text="${successMessage}"></div>
 
-        <h2 class="mb-4">Explore Products</h2>
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-900 m-0">Explore Sustainable Products</h1>
+            <p class="text-gray-500 mt-2">Discover premium agricultural products verified by blockchain technology.</p>
+        </div>
 
-        <div class="row g-4">
-            <div th:each="product : ${products}" class="col-sm-6 col-xl-3">
-                <div class="bg-light rounded d-flex flex-column h-100 p-4">
-                    <div class="text-center mb-3">
-                        <img th:if="${product.imageUrl != null && !product.imageUrl.isEmpty()}" 
-                             th:src="${product.imageUrl}" alt="Product Image" class="img-fluid rounded" style="max-height: 200px;">
-                        <div th:if="${product.imageUrl == null || product.imageUrl.isEmpty()}" 
-                             class="d-flex align-items-center justify-content-center bg-white rounded" style="height: 200px; color: #aaa;">
-                            <i class="fa fa-image fa-3x"></i>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div th:each="product : ${products}" class="card flex flex-col h-100 transition-all hover:scale-[1.02] hover:shadow-xl group">
+                <div class="relative mb-4 overflow-hidden rounded-lg aspect-square bg-gray-50 flex items-center justify-center">
+                    <img th:if="${product.imageUrl != null && !product.imageUrl.isEmpty()}" 
+                         th:src="${product.imageUrl}" alt="Product Image" class="w-full h-full object-cover group-hover:opacity-90 transition">
+                    <div th:if="${product.imageUrl == null || product.imageUrl.isEmpty()}" 
+                         class="text-gray-300">
+                        <i class="fa fa-image fa-4x"></i>
+                    </div>
+                    <!-- Quality Badge -->
+                    <div th:if="${product.qualityScore != null}" class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm border border-primary/20">
+                        <i class="fas fa-shield-alt text-primary text-[10px]"></i>
+                        <span class="text-[10px] font-bold text-primary" th:text="${product.qualityScore + '%'}">90%</span>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col flex-1">
+                    <div class="flex justify-between items-start mb-1">
+                        <h3 class="text-lg font-bold text-gray-900 m-0 group-hover:text-primary transition" th:text="${product.name}">Product Name</h3>
+                    </div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-primary opacity-70 mb-3" th:text="${product.category}">Category</p>
+                    
+                    <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                        <span class="text-xl font-extrabold text-gray-900" th:text="${'$' + product.price}">$0.00</span>
+                        <div class="flex flex-col items-end">
+                            <span class="text-[10px] text-gray-400 uppercase tracking-tighter">Farmer</span>
+                            <span class="text-xs font-medium text-gray-600" th:text="${product.addedBy}">Shop Name</span>
                         </div>
                     </div>
                     
-                    <h5 class="mb-2" th:text="${product.name}">Product Name</h5>
-                    <p class="text-muted mb-2" th:text="${product.category}">Category</p>
-                    <h6 class="text-primary mb-3" th:text="${'$' + product.price}">$0.00</h6>
-                    <small class="text-muted mb-3" th:text="${'Sold by: ' + product.addedBy}">Shop Name</small>
-                    
-                    <a th:if="${userRole != 'VISITOR'}" th:href="@{/order-service/cart/add/{id}(id=${product.id},token=${token})}" class="btn btn-primary w-100 mt-auto">Add to Cart</a>
-                    <a th:if="${userRole == 'VISITOR'}" th:href="@{/auth/login}" class="btn btn-warning w-100 mt-auto">Login to Buy</a>
+                    <div class="mt-4">
+                        <a th:if="${userRole != 'VISITOR'}" th:href="@{/order-service/cart/add/{id}(id=${product.id},token=${token})}" class="btn-primary w-full text-center text-sm py-2 px-0 flex items-center justify-center gap-2">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </a>
+                        <a th:if="${userRole == 'VISITOR'}" th:href="${gatewayUrl != null ? gatewayUrl + '/auth/login' : '/auth/login'}" class="btn-primary !bg-accent hover:!bg-accent-dark w-full text-center text-sm py-2.5 px-0 flex items-center justify-center gap-2 border-0 shadow-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login to Buy
+                        </a>
+                    </div>
                 </div>
             </div>
             
-            <div th:if="${#lists.isEmpty(products)}" class="col-12 text-center text-muted">
-                No products available at the moment.
+            <div th:if="${#lists.isEmpty(products)}" class="col-span-full py-20 bg-white/50 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400">
+                <i class="fas fa-search text-4xl mb-4 opacity-20"></i>
+                <p class="text-lg font-medium">No products available at the moment.</p>
+                <p class="text-sm">Check back later for fresh agricultural goods.</p>
             </div>
         </div>
     </div>

@@ -4,25 +4,49 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+        <div th:if="${successMessage}" class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert" th:text="${successMessage}"></div>
 
-        <div class="bg-light rounded p-4 text-center">
-            <h2 class="mb-4">Shop Dashboard</h2>
-            <p class="lead">Welcome, Shop Owner! Manage your products and view orders.</p>
+        <div class="card p-8 lg:p-12 text-center shadow-xl border-t-8 border-t-primary animate-fade-in">
+            <div class="w-24 h-24 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary text-4xl mx-auto mb-6">
+                <i class="fas fa-store"></i>
+            </div>
             
-            <div class="d-flex justify-content-center gap-3 mt-4">
-                <a th:href="@{/order-service/addProduct(token=${token})}" class="btn btn-primary btn-lg">
-                    <i class="fa fa-plus me-2"></i>Add Product
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Shop Dashboard</h1>
+            <p class="text-lg text-gray-500 max-w-2xl mx-auto mb-8">Welcome back, Shop Owner! Manage your digital inventory, track blockchain verified products, and monitor your sales.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+                <a th:href="@{/order-service/addProduct(token=${token})}" class="btn-primary flex items-center justify-center gap-3 py-4 text-decoration-none shadow-md hover:-translate-y-1 transition">
+                    <i class="fa fa-plus-circle text-xl"></i>
+                    <span>Add Product</span>
                 </a>
-                <a th:href="@{/order-service/list_product(token=${token})}" class="btn btn-secondary btn-lg">
-                    <i class="fa fa-list me-2"></i>My Products
+                <a th:href="@{/order-service/list_product(token=${token})}" class="btn-secondary !bg-white !text-primary border-2 border-primary/20 flex items-center justify-center gap-3 py-4 text-decoration-none shadow-sm hover:-translate-y-1 hover:border-primary transition">
+                    <i class="fa fa-boxes text-xl"></i>
+                    <span>My Inventory</span>
                 </a>
-                <a th:href="@{/order-service/allorder(token=${token})}" class="btn btn-info btn-lg text-white">
-                    <i class="fa fa-shopping-cart me-2"></i>My Orders
+                <a th:href="@{/order-service/allorder(token=${token})}" class="btn-secondary flex items-center justify-center gap-3 py-4 text-decoration-none shadow-md hover:-translate-y-1 transition">
+                    <i class="fa fa-shopping-bag text-xl"></i>
+                    <span>Manage Orders</span>
                 </a>
-                <a th:href="${gatewayUrl + '/payment/wallet?token=' + token}" class="btn btn-dark btn-lg">
-                    <i class="fa fa-wallet me-2"></i>Wallet
+                <a th:href="${gatewayUrl + '/payment/wallet?token=' + token}" class="btn-secondary !bg-accent-dark flex items-center justify-center gap-3 py-4 text-decoration-none shadow-md hover:-translate-y-1 transition">
+                    <i class="fa fa-wallet text-xl"></i>
+                    <span>My Wallet</span>
                 </a>
+            </div>
+            
+            <!-- Quick Stats Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 pt-12 border-t border-gray-100">
+                <div class="flex flex-col items-center">
+                    <span class="text-3xl font-extrabold text-gray-900 mb-1">Blockchain</span>
+                    <span class="text-xs uppercase tracking-widest text-primary font-bold">Enabled</span>
+                </div>
+                <div class="flex flex-col items-center border-x border-gray-100">
+                    <span class="text-3xl font-extrabold text-gray-900 mb-1">Status</span>
+                    <span class="text-xs uppercase tracking-widest text-green-600 font-bold">Authorized Shop</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-3xl font-extrabold text-gray-900 mb-1">Premium</span>
+                    <span class="text-xs uppercase tracking-widest text-accent font-bold">Sage Edition</span>
+                </div>
             </div>
         </div>
     </div>

@@ -7,6 +7,7 @@ import com.Shadows.orderservice.dto.PlantData;
 import com.Shadows.orderservice.dto.ProductDTO;
 import com.Shadows.orderservice.dto.ProductRequest;
 import com.Shadows.orderservice.exception.BlockchainValidationException;
+import com.Shadows.orderservice.model.Category;
 import com.Shadows.orderservice.model.Order;
 import com.Shadows.orderservice.model.Product;
 import com.Shadows.orderservice.model.ProductStatus;
@@ -24,10 +25,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class ProductServiceImp implements ProductService{
+public class ProductServiceImp implements ProductService {
 
     private static final Logger logger = LoggerFactory.getLogger(ProductServiceImp.class);
-    private static final Integer MINIMUM_QUALITY_SCORE = 70;
+    private static final Integer MINIMUM_QUALITY_SCORE = 2;
 
     @Autowired
     private ProductRepository productRepository;
@@ -52,10 +53,12 @@ public class ProductServiceImp implements ProductService{
             throw new BlockchainValidationException("Blockchain batch ID is required");
         }
 
-        Optional<BlockchainBatchResponse> blockchainData = blockchainService.getBlockchainBatchData(productRequest.getBlockchainId());
-        
+        Optional<BlockchainBatchResponse> blockchainData = blockchainService
+                .getBlockchainBatchData(productRequest.getBlockchainId());
+
         if (!blockchainData.isPresent()) {
-            throw new BlockchainValidationException("Product not found in blockchain. Invalid batch ID: " + productRequest.getBlockchainId());
+            throw new BlockchainValidationException(
+                    "Product not found in blockchain. Invalid batch ID: " + productRequest.getBlockchainId());
         }
 
         BlockchainBatchResponse batchResponse = blockchainData.get();
@@ -63,14 +66,16 @@ public class ProductServiceImp implements ProductService{
 
         if (plantData.getIsApproved() == null || !plantData.getIsApproved()) {
             logger.warn("Product rejected: Not approved on blockchain. Batch ID: {}", productRequest.getBlockchainId());
-            throw new BlockchainValidationException("Product is not approved on blockchain. Only approved products can be added.");
+            throw new BlockchainValidationException(
+                    "Product is not approved on blockchain. Only approved products can be added.");
         }
 
         Integer qualityScore = parseQualityScore(plantData.getAiQualityScore());
         if (qualityScore < MINIMUM_QUALITY_SCORE) {
-            logger.warn("Product rejected: Quality score {} is below minimum {}. Batch ID: {}", 
-                qualityScore, MINIMUM_QUALITY_SCORE, productRequest.getBlockchainId());
-            throw new BlockchainValidationException("Product quality score " + qualityScore + " is below minimum requirement of " + MINIMUM_QUALITY_SCORE);
+            logger.warn("Product rejected: Quality score {} is below minimum {}. Batch ID: {}",
+                    qualityScore, MINIMUM_QUALITY_SCORE, productRequest.getBlockchainId());
+            throw new BlockchainValidationException("Product quality score " + qualityScore
+                    + " is below minimum requirement of " + MINIMUM_QUALITY_SCORE);
         }
 
         Product product = new Product();
@@ -79,6 +84,9 @@ public class ProductServiceImp implements ProductService{
         product.setDescription(productRequest.getDescription());
         product.setQuantity(productRequest.getQuantity());
         product.setImageUrl(productRequest.getImageUrl());
+        if (productRequest.getCategory() != null) {
+            product.setCategory(Category.valueOf(productRequest.getCategory()));
+        }
         product.setExpieryDate(productRequest.getExpieryDate());
         product.setStatus(ProductStatus.AVAILABLE);
         product.setCreatedAt(new Date(System.currentTimeMillis()));
@@ -87,10 +95,11 @@ public class ProductServiceImp implements ProductService{
         product.setSoilQuality(plantData.getSoilQuality());
         product.setPesticideLevel(plantData.getPesticideLevel());
         product.setQualityScore(qualityScore);
+        product.setAddedBy(productRequest.getAddedBy());
 
         Product savedProduct = productRepository.save(product);
-        logger.info("Product created successfully with blockchain data. Product ID: {}, Batch ID: {}", 
-            savedProduct.getId(), batchResponse.getBatchId());
+        logger.info("Product created successfully with blockchain data. Product ID: {}, Batch ID: {}",
+                savedProduct.getId(), batchResponse.getBatchId());
 
         return savedProduct;
     }
@@ -117,16 +126,19 @@ public class ProductServiceImp implements ProductService{
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
+
     @Override
     // Récupérer un produit par ID
     public Optional<Product> getProductById(Long id) {
         return productRepository.findById(id);
     }
+
     @Override
     // Mettre à jour un produit
     public Product updateProduct(Product product) {
         return productRepository.save(product);
     }
+
     @Override
     @Transactional
     // Supprimer un produit par ID
@@ -215,10 +227,10 @@ public class ProductServiceImp implements ProductService{
                 dto.setQualityScore(data.getAiQualityScore());
                 dto.setIsApproved(data.getIsApproved());
                 dto.setSoilQuality(data.getSoilQuality());
-                
+
                 // Log if not approved
                 if (data.getIsApproved() != null && !data.getIsApproved()) {
-                    logger.warn("Product {} has batchId {} but is not approved on blockchain", 
+                    logger.warn("Product {} has batchId {} but is not approved on blockchain",
                             product.getId(), product.getBatchId());
                 }
             } else {

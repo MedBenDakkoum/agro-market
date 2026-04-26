@@ -222,7 +222,7 @@ public class ProductController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/products/add")
+    @PostMapping("/order-service/products/add")
     @ResponseBody
     public ResponseEntity<?> createProductWithBlockchain(@RequestBody ProductRequest productRequest) {
         try {

@@ -3,131 +3,167 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Auth Service</title>
+    <title>Join AgroPharm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: { DEFAULT: '#73754c', dark: '#5a5c3c', light: '#8e906b' },
+              background: '#edeae5',
+              accent: { DEFAULT: '#003D20', dark: '#002b16' },
+              highlight: { DEFAULT: '#FDE047', dark: '#eab308' },
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+          }
+        }
+      }
+    </script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .container {
-            background-color: white;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        .input-field {
             width: 100%;
-            max-width: 400px;
+            padding: 0.65rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            background: white;
+            font-size: 0.9rem;
         }
-        h2 {
-            text-align: center;
-            margin-bottom: 1.5rem;
-            color: #333;
+        .input-field:focus {
+            outline: none;
+            border-color: #73754c;
+            box-shadow: 0 0 0 3px rgba(115, 117, 76, 0.2);
         }
-        .form-group {
-            margin-bottom: 1rem;
-        }
-        label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: #555;
-        }
-        input[type="text"], input[type="email"], input[type="password"], select {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 1rem;
-            box-sizing: border-box;
-        }
-        button {
-            width: 100%;
-            padding: 0.75rem;
-            background-color: #007bff;
-            color: white;
+        .btn-primary, .btn-primary:visited, .btn-primary:active {
+            background-color: #73754c !important;
+            color: white !important;
+            padding: 0.65rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
             border: none;
-            border-radius: 4px;
-            font-size: 1rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-decoration: none !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
             cursor: pointer;
-            transition: background-color 0.3s;
         }
-        button:hover {
-            background-color: #0056b3;
-        }
-        .error-message {
-            color: #dc3545;
-            background-color: #f8d7da;
-            border: 1px solid #f5c6cb;
-            padding: 0.75rem;
-            border-radius: 4px;
-            margin-bottom: 1rem;
-        }
-        .success-message {
-            color: #155724;
-            background-color: #d4edda;
-            border: 1px solid #c3e6cb;
-            padding: 0.75rem;
-            border-radius: 4px;
-            margin-bottom: 1rem;
-        }
-        .login-link {
-            text-align: center;
-            margin-top: 1rem;
-        }
-        .login-link a {
-            color: #007bff;
-            text-decoration: none;
-        }
-        .login-link a:hover {
-            text-decoration: underline;
+        .btn-primary:hover { background-color: #5a5c3c !important; color: white !important; transform: translateY(-1px); }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <h2>Register</h2>
-
-        <div th:if="${errorMessage}" class="error-message" th:text="${errorMessage}"></div>
-        <div th:if="${successMessage}" class="success-message" th:text="${successMessage}"></div>
-
-        <form action="#" th:action="@{/auth/register}" method="post">
-            <div class="form-group">
-                <label for="username">Username:</label>
-                <input type="text" id="username" name="username" required>
+<body class="bg-background min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans antialiased text-gray-800">
+    
+    <div class="max-w-5xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row-reverse min-h-[650px] animate-fade-in">
+        
+        <!-- Right Side - Registration Display (Swapped orientation) -->
+        <div class="hidden md:flex md:w-5/12 bg-primary relative overflow-hidden">
+            <!-- Background Image -->
+            <img th:src="@{/auth/img/luxury_farm.png}" alt="Branding" class="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-overlay scale-125 motion-safe:animate-[pulse_12s_ease-in-out_infinite]">
+            
+            <div class="relative z-10 p-12 flex flex-col justify-between h-full w-full text-white">
+                <div>
+                    <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-primary text-2xl font-black mb-6 shadow-lg">
+                        AP
+                    </div>
+                    <h1 class="text-4xl font-extrabold tracking-tight mb-4 leading-tight">Grow With <br><span class="text-highlight">Confidence.</span></h1>
+                    <p class="text-sm text-white/80 leading-relaxed font-medium">Join a network of verified farmers and conscious consumers. Your journey towards traceable quality starts here.</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4 text-xs font-bold tracking-widest uppercase py-3 px-5 glass-card rounded-xl">
+                        <i class="fas fa-check-circle text-highlight"></i>
+                        <span>Blockchain Identity</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-bold tracking-widest uppercase py-3 px-5 glass-card rounded-xl">
+                        <i class="fas fa-check-circle text-highlight"></i>
+                        <span>Traceability Audit</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Left Side - Register Form -->
+        <div class="flex-1 p-8 sm:p-12 flex flex-col justify-center bg-white">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-1">Create Account</h2>
+                <p class="text-gray-500 text-sm">Join the platform and start your agricultural journey.</p>
             </div>
 
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" required>
+            <!-- Messages -->
+            <div th:if="${errorMessage}" class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-lg" th:text="${errorMessage}"></div>
+            <div th:if="${successMessage}" class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-sm rounded-r-lg" th:text="${successMessage}"></div>
+
+            <form th:action="@{/auth/register}" method="post" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="username" class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Username</label>
+                        <input type="text" id="username" name="username" class="input-field" placeholder="username" required>
+                    </div>
+                    <div>
+                        <label for="email" class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Email Address</label>
+                        <input type="email" id="email" name="email" class="input-field" placeholder="name@agro.com" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Password</label>
+                    <input type="password" id="password" name="password" class="input-field" placeholder="••••••••" required>
+                </div>
+
+                <div>
+                    <label for="role" class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Membership Type</label>
+                    <div class="relative">
+                        <select id="role" name="role" class="input-field appearance-none cursor-pointer" required>
+                            <option value="CLIENT">Direct Consumer (Client)</option>
+                            <option value="SHOP">Verified Farm Store (Shop)</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-2 px-1"><i class="fas fa-info-circle mr-1"></i> Shops can list products, clients can make purchases.</p>
+                </div>
+
+                <div class="flex items-start py-2">
+                    <input id="terms" name="terms" type="checkbox" class="mt-1 h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" required>
+                    <label for="terms" class="ml-2 block text-xs text-gray-500 leading-relaxed">
+                        I agree to the <a href="#" class="text-primary font-bold hover:underline">Terms of Service</a> and <a href="#" class="text-primary font-bold hover:underline">Privacy Policy</a>.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary w-full shadow-md mt-2">
+                    <span>Create My Account</span>
+                    <i class="fas fa-user-plus text-xs opacity-70"></i>
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+                <p class="text-xs text-gray-400 mb-4">Already have an account registered?</p>
+                <a href="/auth/login" class="inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:text-primary-dark transition group">
+                    <i class="fas fa-sign-in-alt transition group-hover:-translate-x-1"></i>
+                    Sign In instead
+                </a>
             </div>
-
-            <div class="form-group">
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" required>
+            
+            <div class="mt-6 text-center">
+                <a href="/order-service/frontpage" class="text-[10px] font-medium text-gray-400 hover:text-gray-600 transition uppercase tracking-widest">
+                    Cancel & Return home
+                </a>
             </div>
-
-            <div class="form-group">
-                <label for="role">Role:</label>
-                <select id="role" name="role" required>
-                    <option value="CLIENT">Client</option>
-                    <option value="SHOP">Shop</option>
-                </select>
-            </div>
-
-            <button type="submit">Register</button>
-        </form>
-
-        <form action="/order-service/logout" method="get" style="margin-top: 1rem;">
-            <button type="submit" style="width: 100%; padding: 0.75rem; background-color: #6c757d; color: white; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer;">Back to Home</button>
-        </form>
-
-        <div class="login-link">
-            <p>Already have an account? <a href="/auth/login">Login here</a></p>
         </div>
     </div>
+
 </body>
 </html>

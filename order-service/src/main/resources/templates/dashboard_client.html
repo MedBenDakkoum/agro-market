@@ -4,37 +4,68 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+        <div th:if="${successMessage}" class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert" th:text="${successMessage}"></div>
 
-        <h2 class="mb-4">Available Products</h2>
+        <div class="mb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-900 m-0">Fresh Marketplace</h1>
+                <p class="text-gray-500 mt-2">Verified organic products directly from trusted farmers.</p>
+            </div>
+            <a th:href="@{/order-service/cart(token=${token})}" class="btn-secondary flex items-center gap-2 text-decoration-none shadow-md">
+                <i class="fas fa-shopping-cart"></i> View My Cart
+            </a>
+        </div>
 
-        <div class="row g-4">
-            <div th:each="product : ${products}" class="col-sm-6 col-xl-3">
-                <div class="bg-light rounded d-flex flex-column h-100 p-4">
-                    <div class="text-center mb-3">
-                        <img th:if="${product.imageUrl != null && !product.imageUrl.isEmpty()}" 
-                             th:src="${product.imageUrl}" alt="Product Image" class="img-fluid rounded" style="max-height: 200px;">
-                        <div th:if="${product.imageUrl == null || product.imageUrl.isEmpty()}" 
-                             class="d-flex align-items-center justify-content-center bg-white rounded" style="height: 200px; color: #aaa;">
-                            <i class="fa fa-image fa-3x"></i>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div th:each="product : ${products}" class="card flex flex-col h-100 transition-all hover:scale-[1.02] hover:shadow-xl group relative">
+                
+                <!-- Stock Badge overlay -->
+                <div class="absolute top-4 left-4 z-10">
+                     <span class="bg-primary/90 text-white text-[10px] font-bold px-2 py-1 rounded-full backdrop-blur-sm shadow-sm" th:text="${'STOCK: ' + product.quantity}">QTY: 10</span>
+                </div>
+
+                <div class="relative mb-4 overflow-hidden rounded-lg aspect-square bg-gray-50 flex items-center justify-center">
+                    <img th:if="${product.imageUrl != null && !product.imageUrl.isEmpty()}" 
+                         th:src="${product.imageUrl}" alt="Product Image" class="w-full h-full object-cover group-hover:opacity-90 transition">
+                    <div th:if="${product.imageUrl == null || product.imageUrl.isEmpty()}" 
+                         class="text-gray-300">
+                        <i class="fa fa-image fa-4x"></i>
+                    </div>
+                    
+                    <!-- Traceability Shield -->
+                    <div th:if="${product.qualityScore != null}" class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-xl flex flex-col items-center shadow-lg border border-primary/10">
+                        <i class="fas fa-microchip text-primary text-xs mb-0.5"></i>
+                        <span class="text-[10px] font-extrabold text-primary leading-none" th:text="${product.qualityScore + '%'}">90%</span>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col flex-1">
+                    <h3 class="text-lg font-bold text-gray-900 m-0 group-hover:text-primary transition" th:text="${product.name}">Product Name</h3>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#73754c] mb-3 opacity-60" th:text="${product.category}">Category</p>
+                    
+                    <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                        <span class="text-2xl font-black text-gray-900" th:text="${'$' + product.price}">$0.00</span>
+                        <div class="flex flex-col items-end">
+                            <span class="text-[9px] text-gray-400 uppercase font-bold tracking-tighter">Verified Shop</span>
+                            <span class="text-xs font-semibold text-gray-700" th:text="${product.addedBy}">Shop Name</span>
                         </div>
                     </div>
                     
-                    <h5 class="mb-2" th:text="${product.name}">Product Name</h5>
-                    <p class="text-muted mb-2" th:text="${product.category}">Category</p>
-                    <h6 class="text-primary mb-3" th:text="${'$' + product.price}">$0.00</h6>
-                    <h7 class="text-primary mb-3" th:text="${'en-stock  '+ product.quantity}">quantity</h7>
-                    <small class="text-muted mb-3" th:text="${'Sold by: ' + product.addedBy}">Shop Name</small>
-
-                    <a th:href="@{http://localhost:8222/order-service/cart/add/{id}(id=${product.id},token=${token})}"
-                       class="btn btn-primary w-100 mt-auto">
-                        Add to Cart
-                    </a>
+                    <div class="mt-4">
+                        <a th:href="@{http://localhost:8222/order-service/cart/add/{id}(id=${product.id},token=${token})}" 
+                           class="btn-primary w-full text-center text-sm py-2.5 px-0 flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform text-decoration-none">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </a>
+                    </div>
                 </div>
             </div>
             
-            <div th:if="${#lists.isEmpty(products)}" class="col-12 text-center text-muted">
-                No products available at the moment.
+            <div th:if="${#lists.isEmpty(products)}" class="col-span-full py-24 bg-white rounded-2xl border-4 border-dotted border-background flex flex-col items-center justify-center text-gray-300">
+                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-leaf text-4xl opacity-20"></i>
+                </div>
+                <p class="text-lg font-bold text-gray-400">The marketplace is currently resting.</p>
+                <p class="text-sm">Check back soon for freshly harvested produce!</p>
             </div>
         </div>
     </div>

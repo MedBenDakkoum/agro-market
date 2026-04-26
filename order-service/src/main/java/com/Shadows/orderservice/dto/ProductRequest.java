@@ -19,4 +19,5 @@ public class ProductRequest {
     private String category;
     private Date expieryDate;
     private Long blockchainId;
+    private String addedBy;
 }

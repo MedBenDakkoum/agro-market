@@ -4,74 +4,86 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div class="bg-light rounded h-100 p-4">
-            <h6 class="mb-4" th:text="${productform.id == null ? 'Add New Product' : 'Edit Product'}">Product Details</h6>
-            <form id="productForm" th:object="${productform}" method="post">
+        <!-- New Modern Tailwind Card Container -->
+        <div class="card max-w-4xl mx-auto shadow-lg border-t-4 border-t-primary">
+            
+            <div class="border-b border-gray-100 pb-5 mb-6 d-flex align-items-center gap-3">
+                <div class="w-12 h-12 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary text-xl">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-gray-900 m-0" th:text="${productform.id == null ? 'Add New Product' : 'Edit Product'}">Product Details</h2>
+                    <p class="text-sm text-gray-500 m-0 mt-1">Enter the inventory and blockchain traceability details below.</p>
+                </div>
+            </div>
+
+            <form id="productForm" th:object="${productform}" method="post" class="space-y-6">
                 <input type="hidden" th:field="*{id}" />
-                <div class="row mb-3">
-                    <label for="name" class="col-sm-2 col-form-label">Product Name</label>
-                    <div class="col-sm-10">
-                        <input type="text" class="form-control" id="name" th:field="*{name}" required>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Column 1 -->
+                    <div class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-semibold text-gray-700 mb-1">Product Name <span class="text-red-500">*</span></label>
+                            <input type="text" class="input-field" id="name" th:field="*{name}" placeholder="e.g., Organic Rosemary" required>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="quantity" class="block text-sm font-semibold text-gray-700 mb-1">Quantity <span class="text-red-500">*</span></label>
+                                <input type="number" class="input-field" id="quantity" th:field="*{quantity}" placeholder="0" required>
+                            </div>
+                            <div>
+                                <label for="price" class="block text-sm font-semibold text-gray-700 mb-1">Price ($) <span class="text-red-500">*</span></label>
+                                <input type="number" class="input-field" id="price" step="0.01" th:field="*{price}" placeholder="0.00" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="category" class="block text-sm font-semibold text-gray-700 mb-1">Category <span class="text-red-500">*</span></label>
+                            <select class="input-field cursor-pointer" id="category" th:field="*{category}" required>
+                                <option value="" disabled selected>Select a Product Category</option>
+                                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}">Category</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Column 2 -->
+                    <div class="space-y-6">
+                        <div>
+                            <label for="imageUrl" class="block text-sm font-semibold text-gray-700 mb-1">Image URL</label>
+                            <input type="text" class="input-field" id="imageUrl" th:field="*{imageUrl}" placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <div>
+                            <label for="expieryDate" class="block text-sm font-semibold text-gray-700 mb-1">Expiry Date <span class="text-red-500">*</span></label>
+                            <input type="date" class="input-field cursor-pointer text-gray-600" id="expieryDate" th:field="*{expieryDate}" required>
+                        </div>
+
+                        <div>
+                            <label for="blockchainId" class="block text-sm font-semibold text-gray-700 mb-1">Blockchain Batch ID <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                    <i class="fas fa-link"></i>
+                                </div>
+                                <input type="number" class="input-field pl-10 border-primary focus:border-primary-dark" id="blockchainId" placeholder="e.g., 5" required>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1"><i class="fas fa-info-circle mr-1"></i> ID provided by the AI processing API</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="row mb-3">
-                    <label for="price" class="col-sm-2 col-form-label">Price</label>
-                    <div class="col-sm-10">
-                        <input type="number" class="form-control" id="price" step="0.01" th:field="*{price}" required>
-                    </div>
+                <!-- Full Width Description -->
+                <div>
+                    <label for="description" class="block text-sm font-semibold text-gray-700 mb-1">Detailed Description</label>
+                    <textarea class="input-field" id="description" th:field="*{description}" rows="4" placeholder="Briefly describe the product specs and benefits..."></textarea>
                 </div>
 
-                <div class="row mb-3">
-                    <label for="description" class="col-sm-2 col-form-label">Description</label>
-                    <div class="col-sm-10">
-                        <textarea class="form-control" id="description" th:field="*{description}" rows="3"></textarea>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <label for="quantity" class="col-sm-2 col-form-label">Quantity</label>
-                    <div class="col-sm-10">
-                        <input type="number" class="form-control" id="quantity" th:field="*{quantity}" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <label for="expieryDate" class="col-sm-2 col-form-label">Expiry Date</label>
-                    <div class="col-sm-10">
-                        <input type="date" class="form-control" id="expieryDate" th:field="*{expieryDate}" required>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <label for="category" class="col-sm-2 col-form-label">Category</label>
-                    <div class="col-sm-10">
-                        <select class="form-select" id="category" th:field="*{category}" required>
-                            <option value="">Select Category</option>
-                            <option th:each="cat : ${categories}" 
-                                    th:value="${cat}" 
-                                    th:text="${cat}">Category</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <label for="imageUrl" class="col-sm-2 col-form-label">Image URL</label>
-                    <div class="col-sm-10">
-                        <input type="text" class="form-control" id="imageUrl" th:field="*{imageUrl}">
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <label for="blockchainId" class="col-sm-2 col-form-label">Blockchain Batch ID</label>
-                    <div class="col-sm-10">
-                        <input type="number" class="form-control" id="blockchainId" placeholder="Enter blockchain batch ID for traceability" required>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-between">
-                    <a th:href="@{/order-service/dashboard/shop(token=${token})}" class="btn btn-secondary">Back to Dashboard</a>
-                    <button type="button" class="btn btn-primary" onclick="submitProductForm()">Save Product</button>
+                <div class="border-t border-gray-100 mt-8 pt-6 flex justify-end gap-3 flex-wrap">
+                    <a th:href="@{/order-service/dashboard/shop(token=${token})}" class="btn-secondary bg-gray-100 !text-gray-700 hover:bg-gray-200 hover:!text-gray-900 border border-gray-200" style="box-shadow: none;"><i class="fas fa-times me-2"></i> Cancel</a>
+                    <button type="button" class="btn-primary flex items-center gap-2" onclick="submitProductForm()">
+                        <i class="fas fa-save"></i> Save Product
+                    </button>
                 </div>
             </form>
         </div>
@@ -79,7 +91,19 @@
         <script>
         function submitProductForm() {
             const form = document.getElementById('productForm');
-            const blockchainId = document.getElementById('blockchainId').value;
+            const blockchainIdValue = document.getElementById('blockchainId').value.trim();
+            const addedBy = "[[${username}]]"; // From Thymeleaf model
+            
+            if (!/^\d+$/.test(blockchainIdValue)) {
+                alert('Please enter a valid numeric Blockchain Batch ID (e.g., 5). Hash strings are not allowed here.');
+                return;
+            }
+
+            // Optional: Basic validation
+            if(!form.elements['name'].value || !form.elements['price'].value || !form.elements['category'].value) {
+                alert("Please fill in all required fields marked with *.");
+                return;
+            }
 
             const productData = {
                 id: form.elements['id'].value || null,
@@ -90,10 +114,15 @@
                 imageUrl: form.elements['imageUrl'].value,
                 category: form.elements['category'].value,
                 expieryDate: form.elements['expieryDate'].value,
-                blockchainId: parseInt(blockchainId)
+                blockchainId: parseInt(blockchainIdValue),
+                addedBy: addedBy
             };
 
-            fetch('/products/add', {
+            const submitBtn = document.querySelector('.btn-primary');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            submitBtn.disabled = true;
+
+            fetch('/order-service/products/add', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -103,19 +132,22 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert('Product created successfully! ID: ' + data.productId);
+                    alert('✨ Product created successfully! ID: ' + data.productId);
                     window.location.href = 'http://localhost:8222/order-service/list_product?token=' + new URLSearchParams(window.location.search).get('token');
                 } else {
-                    alert('Error: ' + data.message);
+                    alert('❌ Validation Error: ' + data.message);
+                    submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Product';
+                    submitBtn.disabled = false;
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Failed to create product. Please try again.');
+                alert('⚠️ Failed to connect to server. Please try again.');
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Product';
+                submitBtn.disabled = false;
             });
         }
         </script>
-    </div>
     </div>
 </body>
 </html>
